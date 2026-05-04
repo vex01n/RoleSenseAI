@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Role Sense AI — Intelligent Career Matching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --bg:       #09090B;
+  --surface:  #111113;
+  --card:     #18181B;
+  --card2:    #1F1F23;
+  --border:   #2A2A2E;
+  --border2:  #3A3A40;
+  --text:     #FAFAFA;
+  --muted:    #A1A1AA;
+  --hint:     #52525B;
+  --accent:   #C8F135;
+  --accent2:  #9BDE0A;
+  --blue:     #60A5FA;
+  --purple:   #A78BFA;
+  --orange:   #FB923C;
+  --pink:     #F472B6;
+  --teal:     #34D399;
+  --red:      #F87171;
+  --radius:   12px;
+  --radius-lg:18px;
+  --radius-xl:24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── Noise texture overlay ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+
+/* ── Layout ── */
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem}
+
+/* ── Nav ── */
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:3rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.brand-mark svg{width:18px;height:18px}
+.brand-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;letter-spacing:-0.02em;color:var(--text)}
+.brand-name span{color:var(--accent)}
+.nav-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--hint);border:1px solid var(--border);padding:4px 10px;border-radius:20px;letter-spacing:0.04em}
+
+/* ── Steps indicator ── */
+.steps-wrap{margin-bottom:2.5rem}
+.steps{display:flex;align-items:center;gap:0}
+.step-item{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--hint);transition:color .3s}
+.step-item.active{color:var(--text)}
+.step-item.done{color:var(--accent)}
+.step-dot{width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:12px;font-family:'DM Mono',monospace;flex-shrink:0;transition:all .3s}
+.step-item.active .step-dot{background:var(--accent);border-color:var(--accent);color:#000}
+.step-item.done .step-dot{background:var(--accent);border-color:var(--accent);color:#000}
+.step-label{display:none}
+@media(min-width:480px){.step-label{display:block}}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 8px;max-width:80px}
+.step-item.done + .step-line{background:var(--accent);opacity:0.4}
+
+/* ── Section header ── */
+.section-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(22px,4vw,30px);font-weight:700;letter-spacing:-0.03em;margin-bottom:6px}
+.section-sub{font-size:14px;color:var(--muted);line-height:1.6}
+
+/* ── Card ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--hint);text-transform:uppercase;margin-bottom:14px}
+
+/* ── Form inputs ── */
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:7px;letter-spacing:0.01em}
+input[type=text],select{width:100%;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);outline:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,241,53,0.1)}
+input[type=text]::placeholder{color:var(--hint)}
+select option{background:var(--card)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+
+/* ── Skill tags ── */
+.tags-area{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;min-height:32px}
+.skill-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(200,241,53,0.08);border:1px solid rgba(200,241,53,0.2);color:var(--accent);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:500;animation:tagIn .15s ease}
+@keyframes tagIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.tag-x{cursor:pointer;font-size:15px;line-height:1;color:rgba(200,241,53,0.5);background:none;border:none;padding:0;transition:color .15s}
+.tag-x:hover{color:var(--accent)}
+.field-hint{font-size:12px;color:var(--hint);margin-top:5px}
+
+/* ── Primary button ── */
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#000;border:none;padding:13px 28px;border-radius:var(--radius);font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:0.75rem;letter-spacing:-0.01em;transition:background .2s,transform .1s}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:active{transform:scale(0.99)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed}
+.btn-secondary{display:inline-flex;align-items:center;gap:7px;background:transparent;color:var(--muted);border:1px solid var(--border);padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-secondary:hover{border-color:var(--border2);color:var(--text)}
+.btn-ghost{background:none;border:none;cursor:pointer;color:var(--muted);padding:6px;border-radius:8px;transition:all .2s;display:flex;align-items:center;gap:5px;font-size:13px;font-family:'DM Sans',sans-serif}
+.btn-ghost:hover{background:var(--card2);color:var(--text)}
+
+/* ── Hidden ── */
+.hidden{display:none!important}
+
+/* ── Loading ── */
+#loading-view{padding:4rem 1rem;text-align:center}
+.loader-ring{width:44px;height:44px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 1.5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-steps{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:1.5rem auto 0}
+.loader-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--hint);text-align:left}
+.loader-step.done{color:var(--accent)}
+.loader-step.active{color:var(--text)}
+.loader-step-dot{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+.loader-step.active .loader-step-dot{background:var(--accent);border-color:var(--accent);color:#000;animation:pulse 1s infinite}
+.loader-step.done .loader-step-dot{background:var(--accent);border-color:var(--accent);color:#000}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,241,53,.4)}50%{box-shadow:0 0 0 6px rgba(200,241,53,0)}}
+.load-error{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius);padding:1rem 1.25rem;font-size:13px;color:var(--red);max-width:420px;margin:1.5rem auto 0;text-align:left}
+.load-error code{font-family:'DM Mono',monospace;font-size:12px}
+
+/* ── Results header ── */
+.results-nav{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.results-nav-left h2{font-family:'Syne',sans-serif;font-size:clamp(18px,3.5vw,24px);font-weight:700;letter-spacing:-0.03em}
+.results-nav-left p{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* ── Stats grid ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.75rem}
+@media(max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem}
+.stat-num{font-family:'Syne',sans-serif;font-size:clamp(22px,4vw,28px);font-weight:800;letter-spacing:-0.04em}
+.stat-num.accent{color:var(--accent)}
+.stat-lbl{font-size:11px;color:var(--hint);margin-top:4px;font-family:'DM Mono',monospace;letter-spacing:0.04em;text-transform:uppercase}
+
+/* ── Tabs ── */
+.tabs-wrap{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:1.5rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab-btn{padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;color:var(--hint);border-bottom:2px solid transparent;margin-bottom:-1px;background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap;transition:all .2s;font-family:'DM Sans',sans-serif;letter-spacing:0.01em}
+.tab-btn:hover{color:var(--muted)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── Match cards ── */
+.match-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:0.9rem;transition:border-color .2s,transform .15s;position:relative;overflow:hidden}
+.match-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.match-card.top-match::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.match-card.top-match{border-color:rgba(200,241,53,0.2)}
+.match-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.match-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;letter-spacing:-0.02em;margin-bottom:3px}
+.match-company{font-size:13px;color:var(--muted)}
+.match-desc{font-size:12px;color:var(--hint);margin-top:3px;line-height:1.5}
+.match-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.mbadge{font-size:11px;padding:3px 9px;border-radius:10px;font-family:'DM Mono',monospace;font-weight:500}
+.mbadge-source{background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.15)}
+.mbadge-geo{background:rgba(52,211,153,0.1);color:var(--teal);border:1px solid rgba(52,211,153,0.15)}
+.score-block{text-align:right;flex-shrink:0}
+.score-big{font-family:'Syne',sans-serif;font-size:clamp(24px,5vw,30px);font-weight:800;letter-spacing:-0.04em;line-height:1}
+.score-big.great{color:var(--accent)}
+.score-big.good{color:var(--blue)}
+.score-big.mid{color:var(--orange)}
+.score-big.low{color:var(--red)}
+.score-sub{font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;letter-spacing:0.05em;margin-top:2px;text-transform:uppercase}
+.best-badge{font-family:'DM Mono',monospace;font-size:9px;background:var(--accent);color:#000;padding:2px 8px;border-radius:6px;font-weight:500;letter-spacing:0.06em;vertical-align:middle;margin-left:7px;text-transform:uppercase}
+.prog-bar{height:5px;background:var(--card2);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.prog-fill.great{background:var(--accent)}
+.prog-fill.good{background:var(--blue)}
+.prog-fill.mid{background:var(--orange)}
+.prog-fill.low{background:var(--red)}
+.score-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.spill{font-size:11px;padding:3px 9px;border-radius:8px;font-family:'DM Mono',monospace;font-weight:500;letter-spacing:0.02em}
+.spill-s{background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.2)}
+.spill-q{background:rgba(52,211,153,0.1);color:var(--teal);border:1px solid rgba(52,211,153,0.15)}
+.spill-p{background:rgba(251,146,60,0.1);color:var(--orange);border:1px solid rgba(251,146,60,0.15)}
+.spill-boost{background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.15)}
+.skills-section{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.skills-row-label{font-size:11px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px}
+.skills-row-label.green{color:var(--teal)}
+.skills-row-label.red{color:var(--red)}
+.pill-group{display:flex;flex-wrap:wrap;gap:5px}
+.pill-match{background:rgba(52,211,153,0.08);color:var(--teal);border:1px solid rgba(52,211,153,0.15);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.pill-gap{background:rgba(248,113,113,0.08);color:var(--red);border:1px solid rgba(248,113,113,0.15);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.apply-link{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:7px 16px;background:rgba(200,241,53,0.08);border:1px solid rgba(200,241,53,0.2);color:var(--accent);border-radius:var(--radius);font-size:13px;font-weight:500;text-decoration:none;transition:all .2s}
+.apply-link:hover{background:rgba(200,241,53,0.15)}
+.no-results{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:14px}
+
+/* ── KNN ── */
+.knn-info{background:rgba(200,241,53,0.04);border:1px solid rgba(200,241,53,0.1);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem;font-size:13px;color:var(--muted);line-height:1.6}
+.knn-info strong{color:var(--accent);font-weight:500}
+.knn-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:0.75rem}
+.knn-user{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;flex-shrink:0;letter-spacing:0.01em}
+.sim-col{flex:1}
+.sim-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.sim-name{font-weight:500;color:var(--text)}
+.sim-pct{font-family:'DM Mono',monospace;font-weight:500;color:var(--accent)}
+.sim-track{height:4px;background:var(--card2);border-radius:2px;overflow:hidden}
+.sim-fill{height:100%;background:var(--accent);opacity:0.6;border-radius:2px}
+.knn-meta{font-size:12px;color:var(--hint);margin-top:8px;font-family:'DM Mono',monospace}
+.knn-meta b{color:var(--muted)}
+
+/* ── CF ── */
+.cf-info{background:rgba(167,139,250,0.04);border:1px solid rgba(167,139,250,0.1);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem;font-size:13px;color:var(--muted);line-height:1.6}
+.cf-info strong{color:var(--purple);font-weight:500}
+.cf-table{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.cf-row{display:flex;align-items:center;justify-content:space-between;padding:12px 1.25rem;border-bottom:1px solid var(--border);transition:background .15s}
+.cf-row:last-child{border-bottom:none}
+.cf-row:hover{background:var(--card2)}
+.cf-skill-name{font-size:14px;font-weight:500;margin-bottom:2px}
+.cf-skill-reason{font-size:12px;color:var(--hint);font-family:'DM Mono',monospace}
+.cf-impact{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--purple)}
+
+/* ── ROADMAP ── */
+.roadmap-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:1.5rem}
+.roadmap-header h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.02em}
+.btn-download{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#000;border:none;padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;transition:background .2s}
+.btn-download:hover{background:var(--accent2)}
+.btn-download svg{width:14px;height:14px}
+.roadmap-info{background:rgba(96,165,250,0.04);border:1px solid rgba(96,165,250,0.1);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:13px;color:var(--muted);line-height:1.6}
+.roadmap-info strong{color:var(--blue);font-weight:500}
+
+/* ── Flowchart ── */
+#flowchart-container{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);padding:2rem;overflow-x:auto}
+.flow-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--hint);margin-bottom:1.5rem}
+.flow-paths{display:flex;flex-direction:column;gap:2.5rem}
+.flow-path{position:relative}
+.flow-path-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--accent);letter-spacing:-0.01em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.flow-path-label::after{content:'';flex:1;height:1px;background:rgba(200,241,53,0.15)}
+.flow-nodes{display:flex;align-items:flex-start;gap:0;flex-wrap:wrap}
+.flow-node{position:relative;display:flex;align-items:center}
+.node-box{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:130px;max-width:200px;text-align:center;transition:all .2s;cursor:default}
+.node-box:hover{border-color:var(--border2);transform:translateY(-2px)}
+.node-box.start{background:rgba(200,241,53,0.08);border-color:rgba(200,241,53,0.3);min-width:100px}
+.node-box.skill{background:rgba(167,139,250,0.08);border-color:rgba(167,139,250,0.2)}
+.node-box.resource{background:rgba(96,165,250,0.08);border-color:rgba(96,165,250,0.2)}
+.node-box.project{background:rgba(251,146,60,0.08);border-color:rgba(251,146,60,0.2)}
+.node-box.goal{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.2)}
+.node-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--hint);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.node-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.3}
+.node-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+.node-arrow{display:flex;align-items:center;padding:0 6px;color:var(--border2);flex-shrink:0}
+.node-arrow svg{width:16px;height:16px}
+@media(max-width:600px){
+  .flow-nodes{flex-direction:column;gap:6px;align-items:flex-start}
+  .node-arrow{transform:rotate(90deg);padding:2px 14px}
+}
+.flow-duration{font-family:'DM Mono',monospace;font-size:11px;color:var(--hint);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.flow-duration span{color:var(--orange);font-weight:500}
+.flow-resources{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.res-tag{font-size:11px;padding:3px 9px;border-radius:8px;background:rgba(96,165,250,0.08);color:var(--blue);border:1px solid rgba(96,165,250,0.15);font-family:'DM Mono',monospace}
+.no-gaps-msg{text-align:center;padding:3rem;color:var(--muted)}
+.no-gaps-msg .check{font-size:40px;margin-bottom:10px}
+
+/* ── Feedback tab ── */
+.feedback-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem}
+.fb-success{background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:var(--radius);padding:1rem 1.25rem;font-size:13px;color:var(--teal);margin-bottom:1rem}
+.fb-error{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius);padding:1rem 1.25rem;font-size:13px;color:var(--red);margin-bottom:1rem}
+
+/* ── Error banner on form ── */
+.form-error{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius);padding:.9rem 1.1rem;font-size:13px;color:var(--red);margin-top:.75rem}
+
+/* ── Avatar colors ── */
+.av-0{background:rgba(200,241,53,0.15);color:var(--accent)}
+.av-1{background:rgba(167,139,250,0.15);color:var(--purple)}
+.av-2{background:rgba(96,165,250,0.15);color:var(--blue)}
+.av-3{background:rgba(52,211,153,0.15);color:var(--teal)}
+.av-4{background:rgba(251,146,60,0.15);color:var(--orange)}
+.av-5{background:rgba(244,114,182,0.15);color:var(--pink)}
+
+/* ── Responsive ── */
+@media(max-width:480px){
+  .card{padding:1.1rem}
+  .match-card{padding:1rem 1.1rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:900px){
+  .app{padding:2rem 2rem}
+}
+
+/* ══════════════════════════════════════════
+   INTRO OVERLAY
+══════════════════════════════════════════ */
+#intro{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#intro::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,241,53,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,241,53,0.04) 1px,transparent 1px);background-size:60px 60px;animation:gridDrift 10s linear infinite;}
+@keyframes gridDrift{0%{transform:translate(0,0)}100%{transform:translate(60px,60px)}}
+#intro::after{content:'';position:absolute;width:700px;height:700px;background:radial-gradient(circle,rgba(200,241,53,0.07) 0%,transparent 70%);border-radius:50%;animation:glowPulse 3s ease-in-out infinite;}
+@keyframes glowPulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+.intro-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+.intro-mark{width:68px;height:68px;background:var(--accent);border-radius:16px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(0.5) rotate(-15deg);animation:markIn .65s cubic-bezier(.34,1.56,.64,1) .4s forwards,markRing 1.2s ease-out 1.1s forwards;}
+@keyframes markIn{to{opacity:1;transform:scale(1) rotate(0deg)}}
+@keyframes markRing{0%{box-shadow:0 0 0 0 rgba(200,241,53,.55)}60%{box-shadow:0 0 0 36px rgba(200,241,53,0)}100%{box-shadow:0 0 0 0 rgba(200,241,53,0)}}
+.intro-mark svg{width:34px;height:34px}
+.intro-wordmark{margin-top:22px;font-family:'Syne',sans-serif;font-size:clamp(34px,8vw,56px);font-weight:800;letter-spacing:-0.04em;color:var(--text);display:flex;align-items:baseline;gap:0;overflow:hidden;line-height:1.1;}
+.intro-word{display:inline-block;opacity:0;transform:translateY(110%);}
+.intro-word.w-role{animation:wordUp .55s cubic-bezier(.4,0,.2,1) .95s forwards}
+.intro-word.w-sense{color:var(--accent);animation:wordUp .55s cubic-bezier(.4,0,.2,1) 1.15s forwards}
+.intro-word.w-ai{font-family:'DM Mono',monospace;font-size:.38em;font-weight:500;color:var(--hint);letter-spacing:.1em;margin-left:10px;animation:wordUp .5s cubic-bezier(.4,0,.2,1) 1.3s forwards}
+@keyframes wordUp{to{opacity:1;transform:translateY(0)}}
+.intro-tagline{margin-top:16px;font-family:'DM Mono',monospace;font-size:clamp(9px,2vw,11px);letter-spacing:.22em;text-transform:uppercase;color:var(--hint);opacity:0;animation:fadeSlup .5s ease 1.6s forwards;}
+@keyframes fadeSlup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.intro-scanline{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,rgba(200,241,53,.7) 50%,transparent 100%);opacity:0;animation:scanDown 1.5s ease 2s forwards;}
+@keyframes scanDown{0%{top:-5%;opacity:0}15%{opacity:1}85%{opacity:.8}100%{top:108%;opacity:0}}
+.intro-bar{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);width:220px;z-index:2;}
+.intro-bar-track{height:1.5px;background:var(--border);border-radius:2px;overflow:hidden;}
+.intro-bar-fill{height:100%;width:0%;background:var(--accent);border-radius:2px;animation:barFill 2.4s cubic-bezier(.4,0,.6,1) .6s forwards;}
+@keyframes barFill{to{width:100%}}
+.intro-bar-label{text-align:center;margin-top:10px;font-family:'DM Mono',monospace;font-size:10px;color:var(--hint);letter-spacing:.14em;text-transform:uppercase;opacity:0;animation:fadeSlup .4s ease .8s forwards;}
+#intro.exit{animation:introSlideUp .75s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes introSlideUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-100%);opacity:0}}
+.app{opacity:0;transform:translateY(18px);transition:opacity .65s ease .1s,transform .65s ease .1s}
+.app.revealed{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div class="intro-scanline"></div>
+  <div class="intro-center">
+    <div class="intro-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        <path d="M11 8v6M8 11h6"/>
+      </svg>
+    </div>
+    <div class="intro-wordmark">
+      <span class="intro-word w-role">Role</span><span class="intro-word w-sense">Sense</span><span class="intro-word w-ai">AI</span>
+    </div>
+    <div class="intro-tagline">Intelligent career matching &nbsp;·&nbsp; Powered by ML</div>
+  </div>
+  <div class="intro-bar">
+    <div class="intro-bar-track"><div class="intro-bar-fill"></div></div>
+    <div class="intro-bar-label">Initialising system</div>
+  </div>
+</div>
+<div class="app">
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          <path d="M11 8v6M8 11h6"/>
+        </svg>
+      </div>
+      <span class="brand-name">Role<span>Sense</span> AI</span>
+    </div>
+    <span class="nav-badge">v2.0 · 1000 profiles</span>
+  </nav>
+
+  <!-- Steps -->
+  <div class="steps-wrap">
+    <div class="steps">
+      <div class="step-item active" id="step1">
+        <div class="step-dot">01</div>
+        <span class="step-label">Profile</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="step2">
+        <div class="step-dot">02</div>
+        <span class="step-label">Analysis</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="step3">
+        <div class="step-dot">03</div>
+        <span class="step-label">Results</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PROFILE FORM ═══ -->
+  <div id="profile-form">
+    <div style="margin-bottom:1.75rem">
+      <div class="section-eyebrow">Get started</div>
+      <div class="section-title">Tell us about yourself</div>
+      <div class="section-sub">Our AI matches your profile against 1,000 real candidate outcomes and live job listings.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Personal details</div>
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Priya Sharma" autocomplete="off"/>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Highest qualification</label>
+          <select id="inp-qual">
+            <option value="">Select degree</option>
+            <option value="btech">B.Tech / BE</option>
+            <option value="mtech">M.Tech / ME</option>
+            <option value="bca">BCA</option>
+            <option value="mca">MCA</option>
+            <option value="bsc">BSc CS / IT</option>
+            <option value="mba">MBA</option>
+            <option value="diploma">Diploma</option>
+            <option value="12th">12th / HSC</option>
+            <option value="10th">10th / SSC</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Job preference</label>
+          <select id="inp-pref">
+            <option value="">Any role</option>
+            <option value="Developer">Developer</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="AI/ML">AI / ML Engineer</option>
+            <option value="Designer">UI/UX Designer</option>
+            <option value="DevOps">DevOps Engineer</option>
+            <option value="Tester">Software Tester</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Skills</div>
+      <div class="field">
+        <label>Add your skills</label>
+        <input type="text" id="inp-skill" placeholder="Type a skill and press Enter — e.g. Python, React, SQL"/>
+        <div class="field-hint">Press Enter or comma after each skill</div>
+        <div class="tags-area" id="skill-tags"></div>
+      </div>
+      <div id="form-error" class="form-error hidden"></div>
+      <button class="btn-primary" id="match-btn" onclick="submitMatch()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Run AI matching
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ LOADING ═══ -->
+  <div id="loading-view" class="hidden">
+    <div class="loader-ring"></div>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.02em">Analysing your profile</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:6px" id="loading-msg">Initialising...</div>
+    <div class="loader-steps" id="loader-steps">
+      <div class="loader-step" id="ls0"><div class="loader-step-dot">✓</div>Fetching live job listings</div>
+      <div class="loader-step" id="ls1"><div class="loader-step-dot">✓</div>Running KNN on 1,000 profiles</div>
+      <div class="loader-step" id="ls2"><div class="loader-step-dot">✓</div>Computing collaborative filtering</div>
+      <div class="loader-step" id="ls3"><div class="loader-step-dot">✓</div>Weighted scoring + predictive boost</div>
+      <div class="loader-step" id="ls4"><div class="loader-step-dot">✓</div>Building learning roadmap</div>
+    </div>
+    <div id="load-error-box" class="load-error hidden"></div>
+    <button id="load-back-btn" class="btn-secondary hidden" onclick="goBack()" style="margin:1rem auto 0;width:fit-content">Back to profile</button>
+  </div>
+
+  <!-- ═══ RESULTS ═══ -->
+  <div id="results-view" class="hidden">
+    <div class="results-nav">
+      <div class="results-nav-left">
+        <h2 id="res-title">AI Analysis</h2>
+        <p id="res-sub"></p>
+      </div>
+      <button class="btn-secondary" onclick="goBack()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Edit profile
+      </button>
+    </div>
+
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div class="tabs-wrap">
+      <button class="tab-btn active" onclick="switchTab('matches',this)">Job matches</button>
+      <button class="tab-btn" onclick="switchTab('knn',this)">KNN neighbors</button>
+      <button class="tab-btn" onclick="switchTab('collab',this)">Collaborative filtering</button>
+      <button class="tab-btn" onclick="switchTab('roadmap',this)">Learning roadmap</button>
+      <button class="tab-btn" onclick="switchTab('feedback',this)">Feedback</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-matches"></div>
+    <div class="tab-panel" id="tab-knn"></div>
+    <div class="tab-panel" id="tab-collab"></div>
+    <div class="tab-panel" id="tab-roadmap"></div>
+    <div class="tab-panel" id="tab-feedback"></div>
+  </div>
+
+</div>
+
+<script>
+const API = '/api';
+let userSkills = [];
+let lastPayload = null;
+let lastData = null;
+
+// ── Skill input ────────────────────────────────────────────────────────────
+document.getElementById('inp-skill').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const v = e.target.value.trim().replace(/,/g,'');
+    if (v) addSkill(v);
+  }
+});
+function addSkill(s) {
+  const n = s.charAt(0).toUpperCase() + s.slice(1);
+  if (!userSkills.includes(n)) { userSkills.push(n); renderTags(); }
+  document.getElementById('inp-skill').value = '';
+}
+function removeSkill(s) { userSkills = userSkills.filter(x => x !== s); renderTags(); }
+function renderTags() {
+  document.getElementById('skill-tags').innerHTML = userSkills.map(s =>
+    `<span class="skill-tag">${s}<button class="tag-x" onclick="removeSkill('${s}')">&times;</button></span>`
+  ).join('');
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ── Steps ──────────────────────────────────────────────────────────────────
+function setStep(n) {
+  ['step1','step2','step3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'step-item' + (i + 1 === n ? ' active' : i + 1 < n ? ' done' : '');
+    el.querySelector('.step-dot').textContent = i + 1 < n ? '✓' : String(i + 1).padStart(2,'0');
+  });
+}
+
+// ── Submit ─────────────────────────────────────────────────────────────────
+async function submitMatch() {
+  const name = document.getElementById('inp-name').value.trim() || 'You';
+  const qual = document.getElementById('inp-qual').value;
+  const pref = document.getElementById('inp-pref').value;
+  const errBox = document.getElementById('form-error');
+  errBox.classList.add('hidden');
+
+  if (!qual)               { errBox.textContent = 'Please select your qualification.'; errBox.classList.remove('hidden'); return; }
+  if (!userSkills.length)  { errBox.textContent = 'Please add at least one skill.';   errBox.classList.remove('hidden'); return; }
+
+  lastPayload = { name, skills: userSkills, qualification: qual, preference: pref };
+
+  document.getElementById('profile-form').classList.add('hidden');
+  document.getElementById('loading-view').classList.remove('hidden');
+  document.getElementById('load-error-box').classList.add('hidden');
+  document.getElementById('load-back-btn').classList.add('hidden');
+  setStep(2);
+
+  // Animate loader steps
+  const steps = ['ls0','ls1','ls2','ls3','ls4'];
+  let si = 0;
+  steps.forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'loader-step';
+    el.querySelector('.loader-step-dot').textContent = '✓';
+  });
+  const ticker = setInterval(() => {
+    if (si > 0) document.getElementById(steps[si-1]).classList.remove('active');
+    if (si < steps.length) {
+      const el = document.getElementById(steps[si]);
+      el.classList.add('active');
+      el.querySelector('.loader-step-dot').textContent = '→';
+      document.getElementById('loading-msg').textContent = el.textContent.trim();
+      si++;
+    }
+  }, 600);
+
+  try {
+    const res = await fetch(`${API}/match`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lastPayload)
+    });
+    clearInterval(ticker);
+    steps.forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('active');
+      el.classList.add('done');
+      el.querySelector('.loader-step-dot').textContent = '✓';
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.error || 'Server error'); }
+    const data = await res.json();
+    lastData = data;
+    await new Promise(r => setTimeout(r, 400));
+    document.getElementById('loading-view').classList.add('hidden');
+    document.getElementById('results-view').classList.remove('hidden');
+    setStep(3);
+    renderResults(data);
+  } catch(e) {
+    clearInterval(ticker);
+    document.getElementById('load-error-box').innerHTML =
+      `<strong>Connection failed:</strong> ${e.message}<br><br>` +
+      `Make sure Flask is running: <code>python app.py</code><br>` +
+      `Then open <code>http://localhost:5000</code> in your browser (not the file directly).`;
+    document.getElementById('load-error-box').classList.remove('hidden');
+    document.getElementById('load-back-btn').classList.remove('hidden');
+    document.getElementById('loading-msg').textContent = 'Failed to connect to backend.';
+  }
+}
+
+function goBack() {
+  document.getElementById('results-view').classList.add('hidden');
+  document.getElementById('loading-view').classList.add('hidden');
+  document.getElementById('profile-form').classList.remove('hidden');
+  setStep(1);
+}
+
+// ── Score helpers ──────────────────────────────────────────────────────────
+function scoreClass(pct) {
+  if (pct >= 70) return 'great';
+  if (pct >= 50) return 'good';
+  if (pct >= 35) return 'mid';
+  return 'low';
+}
+
+// ── Render all results ─────────────────────────────────────────────────────
+function renderResults(data) {
+  const { user, matches, neighbors, cf_skills, roadmap, stats } = data;
+  const qualMap = {btech:'B.Tech',mtech:'M.Tech',bca:'BCA',mca:'MCA',bsc:'BSc',mba:'MBA',diploma:'Diploma','12th':'12th','10th':'10th'};
+
+  document.getElementById('res-title').textContent = user.name + "'s AI analysis";
+  document.getElementById('res-sub').textContent =
+    `${qualMap[user.qualification]||user.qualification} · ${user.preference||'Any role'} · ${user.skills.length} skills · ${stats.total_jobs} jobs scanned`;
+
+  // Stats
+  const sc = scoreClass(stats.best_score_pct);
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-num accent">${stats.strong_matches}</div><div class="stat-lbl">Strong matches</div></div>
+    <div class="stat-card"><div class="stat-num ${sc}">${stats.best_score_pct}%</div><div class="stat-lbl">Best AI score</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--purple)">${neighbors.length}</div><div class="stat-lbl">KNN neighbors</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${stats.total_jobs}</div><div class="stat-lbl">Jobs scanned</div></div>
+  `;
+
+  // ── Tab: Matches ────────────────────────────────────────────────────────
+  document.getElementById('tab-matches').innerHTML = (matches.length ? matches.slice(0,12).map((r,i) => {
+    const pct = Math.round(r.readiness_pct);
+    const sc  = scoreClass(pct);
+    const bp  = r.predictive_boost > 0 ? `<span class="spill spill-boost">+${(r.predictive_boost*15).toFixed(0)}% predictive</span>` : '';
+    const ms  = r.matched_skills.length ? `<div class="skills-section"><div class="skills-row-label green">Matched</div><div class="pill-group">${r.matched_skills.map(s=>`<span class="pill-match">${s}</span>`).join('')}</div></div>` : '';
+    const mg  = r.missing_skills.length ? `<div class="skills-section"><div class="skills-row-label red">Missing</div><div class="pill-group">${r.missing_skills.map(s=>`<span class="pill-gap">${s}</span>`).join('')}</div></div>` : `<div class="skills-section" style="font-size:12px;color:var(--teal);font-family:'DM Mono',monospace">ALL SKILLS MATCHED</div>`;
+    const geo = r.geo ? `<span class="mbadge mbadge-geo">${r.geo}</span>` : '';
+    const apply = r.apply_url ? `<a href="${r.apply_url}" target="_blank" class="apply-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></a>` : '';
+    return `<div class="match-card${i===0?' top-match':''}">
+      <div class="match-head">
+        <div>
+          <div class="match-title">${r.title}${i===0?'<span class="best-badge">BEST</span>':''}</div>
+          <div class="match-company">${r.company}</div>
+          <div class="match-desc">${r.description}</div>
+          <div class="match-badges"><span class="mbadge mbadge-source">${r.source}</span>${geo}</div>
+        </div>
+        <div class="score-block">
+          <div class="score-big ${sc}">${pct}%</div>
+          <div class="score-sub">readiness</div>
+        </div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill ${sc}" style="width:${pct}%"></div></div>
+      <div class="score-pills">
+        <span class="spill spill-s">Skill ${Math.round(r.S*100)}%</span>
+        <span class="spill spill-q">Qual ${Math.round(r.Q*100)}%</span>
+        <span class="spill spill-p">Pref ${r.P===1?'✓':'✗'}</span>
+        <span class="spill spill-boost">Base ${Math.round(r.base_score*100)}%</span>
+        ${bp}
+      </div>
+      ${ms}${mg}${apply}
+    </div>`;
+  }).join('') : `<div class="no-results">No eligible matches found — try adding more skills.</div>`);
+
+  // ── Tab: KNN ────────────────────────────────────────────────────────────
+  const avCols = ['av-0','av-1','av-2','av-3','av-4','av-5'];
+  document.getElementById('tab-knn').innerHTML = `
+    <div class="knn-info"><strong>How KNN works:</strong> Your skills are encoded as a 134-dimension binary vector across all known skills. Cosine similarity is computed against all 1,000 past candidates. The top 10 most similar are selected as neighbors. Their placement history and outcomes power the predictive boost.</div>
+    ${neighbors.map((n,i) => {
+      const pct = Math.round(n.similarity * 100);
+      const init = n.name.split(' ').map(w => w[0]).join('').slice(0,2);
+      return `<div class="knn-card">
+        <div class="knn-user">
+          <div class="avatar ${avCols[i%6]}">${init}</div>
+          <div class="sim-col">
+            <div class="sim-row"><span class="sim-name">${n.name}</span><span class="sim-pct">${pct}% similar</span></div>
+            <div class="sim-track"><div class="sim-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${n.skills.slice(0,8).map(s=>`<span class="skill-tag" style="font-size:11px;padding:3px 9px">${s}</span>`).join('')}${n.skills.length>8?`<span style="font-size:11px;color:var(--hint)">+${n.skills.length-8}</span>`:''}</div>
+        <div class="knn-meta">Placed: <b>${n.placed}</b> &nbsp;·&nbsp; Outcome: <b style="color:var(--accent)">${Math.round(n.outcome*100)}%</b> &nbsp;·&nbsp; Qual: <b>${n.qualification.toUpperCase()}</b> &nbsp;·&nbsp; Pref: <b>${n.preference}</b></div>
+      </div>`;
+    }).join('')}`;
+
+  // ── Tab: CF ─────────────────────────────────────────────────────────────
+  document.getElementById('tab-collab').innerHTML = `
+    <div class="cf-info"><strong>How collaborative filtering works:</strong> Skills present in your KNN neighbors but absent from your profile are scored: <code style="font-family:'DM Mono',monospace;font-size:12px">impact = Σ(similarity × outcome)</code> per neighbor. Higher score = greater career impact if you learn this skill.</div>
+    <div class="cf-table">
+      ${cf_skills.length ? cf_skills.slice(0,12).map(c => {
+        const impact = Math.min(99, Math.round(c.score * 110));
+        return `<div class="cf-row">
+          <div><div class="cf-skill-name">${c.skill}</div><div class="cf-skill-reason">${c.reason}</div></div>
+          <div class="cf-impact">+${impact}%</div>
+        </div>`;
+      }).join('') : '<div style="padding:2rem;text-align:center;color:var(--muted);font-size:13px">You already share most skills with your neighbors.</div>'}
+    </div>`;
+
+  // ── Tab: Roadmap ─────────────────────────────────────────────────────────
+  renderRoadmap(roadmap, cf_skills, matches);
+
+  // ── Tab: Feedback ────────────────────────────────────────────────────────
+  const jobOpts = matches.slice(0,12).map(m => `<option value="${m.title}">${m.title} — ${m.company}</option>`).join('');
+  document.getElementById('tab-feedback').innerHTML = `
+    <div class="feedback-card">
+      <div class="section-eyebrow">Feedback learning</div>
+      <div style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem">If you got placed, submit your outcome here. This retrains the KNN model with your data and improves results for future candidates.</div>
+      <div class="field"><label>Job you were placed in</label>
+        <select id="fb-job"><option value="">Select job</option>${jobOpts}</select></div>
+      <div class="field"><label>Outcome / success level</label>
+        <select id="fb-outcome">
+          <option value="1.0">Excellent — perfect fit, thriving</option>
+          <option value="0.8">Good — mostly comfortable, minor gaps</option>
+          <option value="0.6">Okay — manageable but significant learning curve</option>
+          <option value="0.4">Difficult — major skill gaps, struggling</option>
+        </select></div>
+      <div id="fb-msg" class="hidden"></div>
+      <button class="btn-primary" onclick="submitFeedback()" style="max-width:260px">Submit & retrain model</button>
+    </div>`;
+}
+
+// ── Roadmap with flowchart ──────────────────────────────────────────────────
+const LEARNING_DATA = {
+  "Python":           { time:"4–6 weeks", resources:["Python.org docs","Real Python","Automate the Boring Stuff"], project:"Build a REST API or data scraper" },
+  "SQL":              { time:"2–4 weeks", resources:["SQLZoo","Mode Analytics","W3Schools SQL"], project:"Analyse a public dataset with complex queries" },
+  "HTML":             { time:"1–2 weeks", resources:["MDN Web Docs","freeCodeCamp","The Odin Project"], project:"Build a personal portfolio page" },
+  "CSS":              { time:"2–3 weeks", resources:["CSS-Tricks","MDN CSS Reference","Flexbox Froggy"], project:"Recreate a landing page from scratch" },
+  "JavaScript":       { time:"6–8 weeks", resources:["javascript.info","Eloquent JS","freeCodeCamp"], project:"Build an interactive to-do app" },
+  "React":            { time:"4–6 weeks", resources:["React docs (react.dev)","Scrimba React","Full Stack Open"], project:"Build a multi-page SPA with routing & state" },
+  "Machine Learning": { time:"8–12 weeks", resources:["fast.ai","Andrew Ng Coursera","Hands-On ML (book)"], project:"Train a classifier on a Kaggle dataset" },
+  "Django":           { time:"3–5 weeks", resources:["Django docs","Django Girls Tutorial","Test-Driven Dev with Django"], project:"Build a blog with authentication & admin" },
+  "Docker":           { time:"2–3 weeks", resources:["Docker docs","Play with Docker","TechWorld with Nana YT"], project:"Containerise an existing app with docker-compose" },
+  "AWS":              { time:"6–8 weeks", resources:["AWS Skill Builder","A Cloud Guru","AWS official tutorials"], project:"Deploy a full-stack app on EC2 + RDS + S3" },
+  "TypeScript":       { time:"3–4 weeks", resources:["TypeScript handbook","Traversy Media YT","Execute Program"], project:"Convert a JS project to TypeScript" },
+  "Figma":            { time:"2–3 weeks", resources:["Figma tutorials (official)","DesignCourse YT","UI/UX Design Fundamentals"], project:"Design a mobile app prototype" },
+  "Tableau":          { time:"2–3 weeks", resources:["Tableau Public tutorials","Simplilearn Tableau","Udemy Tableau course"], project:"Create an interactive sales dashboard" },
+  "NumPy":            { time:"1–2 weeks", resources:["NumPy docs","NumPy quickstart tutorial","CS231n notes"], project:"Implement matrix operations for ML preprocessing" },
+  "Pandas":           { time:"2–3 weeks", resources:["Pandas docs","Kaggle Pandas course","PyData tutorials"], project:"Clean and analyse a messy real-world dataset" },
+  "Kubernetes":       { time:"5–7 weeks", resources:["Kubernetes docs","KodeKloud","CKAD prep guide"], project:"Deploy a microservice cluster on minikube" },
+  "Linux":            { time:"3–4 weeks", resources:["Linux Journey","The Linux Command Line (book)","LinuxCommand.org"], project:"Set up a server from scratch with bash scripts" },
+  "Node.js":          { time:"4–5 weeks", resources:["Node.js docs","The Odin Project Node","Express docs"], project:"Build a REST API with auth using Express + JWT" },
+  "Selenium":         { time:"2–3 weeks", resources:["Selenium docs","Test Automation University","Guru99 Selenium"], project:"Automate end-to-end testing of a web app" },
+  "Power BI":         { time:"2–3 weeks", resources:["Microsoft Learn Power BI","Guy in a Cube YT","Udemy Power BI"], project:"Build a business KPI dashboard with DAX measures" },
+  "TensorFlow":       { time:"4–6 weeks", resources:["TensorFlow tutorials","DeepLearning.AI","Keras docs"], project:"Train a CNN for image classification" },
+  "Ansible":          { time:"3–4 weeks", resources:["Ansible docs","Jeff Geerling YT","Red Hat Ansible courses"], project:"Automate server provisioning with playbooks" },
+  "Terraform":        { time:"3–4 weeks", resources:["HashiCorp Learn","Terraform docs","Gruntwork guides"], project:"Provision AWS infrastructure as code" },
+  "MongoDB":          { time:"2–3 weeks", resources:["MongoDB University","Mongoose docs","The Net Ninja YT"], project:"Build a CRUD app with Express + MongoDB Atlas" },
+  "Java":             { time:"8–10 weeks", resources:["Oracle Java docs","Codecademy Java","Effective Java (book)"], project:"Build a REST API with Spring Boot" },
+  "Spring Boot":      { time:"4–5 weeks", resources:["Spring.io guides","Baeldung","Java Brains YT"], project:"Build a microservice with JPA, REST, and security" },
+  "Adobe XD":         { time:"2–3 weeks", resources:["Adobe XD tutorials","DesignCourse YT","XD Guru"], project:"Design and prototype a mobile checkout flow" },
+  "CI/CD":            { time:"2–3 weeks", resources:["GitHub Actions docs","GitLab CI docs","Jenkins tutorial"], project:"Set up a full CI/CD pipeline for a Node app" },
+  "Statistics":       { time:"4–6 weeks", resources:["Khan Academy Stats","StatQuest YT","Think Stats (book)"], project:"Run hypothesis tests on a real-world dataset" },
+  "Excel":            { time:"2–3 weeks", resources:["Excel Jet tutorials","Chandoo.org","GCFGlobal Excel"], project:"Build an automated financial reporting template" },
+};
+
+function getLearnData(skill) {
+  return LEARNING_DATA[skill] || {
+    time: "2–4 weeks",
+    resources: [`${skill} official documentation`, `YouTube tutorials for ${skill}`, `Udemy / Coursera courses`],
+    project: `Build a small hands-on project using ${skill}`
+  };
+}
+
+function renderRoadmap(roadmap, cf_skills, matches) {
+  const cfNames = new Set((cf_skills||[]).map(c => c.skill));
+  const el = document.getElementById('tab-roadmap');
+
+  if (!roadmap || !roadmap.length) {
+    el.innerHTML = `<div class="no-gaps-msg"><div class="check">🎉</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px">No skill gaps!</div><div style="color:var(--muted);font-size:14px">You match all required skills. Focus on deepening expertise.</div></div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="roadmap-header">
+      <h3>Personalised learning roadmap</h3>
+      <button class="btn-download" onclick="downloadRoadmap()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download roadmap
+      </button>
+    </div>
+    <div class="roadmap-info"><strong>How to use this:</strong> Each row is a separate learning path for one missing skill. The flow goes: <strong>Start →  Learn the skill → Resources → Build a project → Job unlocked.</strong> Skills are ranked by CF impact + jobs unlocked. Download as an image to keep offline.</div>
+    <div id="flowchart-container">
+      <div class="flow-title">ROLE SENSE AI — LEARNING ROADMAP // ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase()}</div>
+      <div class="flow-paths" id="flow-paths">
+        ${roadmap.slice(0,8).map((r, i) => {
+          const ld = getLearnData(r.skill);
+          const isCF = cfNames.has(r.skill);
+          const typeLabel = isCF ? 'CF SUGGESTED' : 'GAP SKILL';
+          const typeColor = isCF ? 'var(--purple)' : 'var(--red)';
+          return `
+          <div class="flow-path">
+            <div class="flow-path-label" style="color:${typeColor}">
+              <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em">${String(i+1).padStart(2,'0')}</span>
+              ${r.skill}
+              <span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--hint);padding:2px 7px;border:1px solid var(--border);border-radius:6px">${typeLabel}</span>
+            </div>
+            <div class="flow-nodes">
+              <div class="flow-node">
+                <div class="node-box start">
+                  <div class="node-label">start</div>
+                  <div class="node-title">Your profile</div>
+                  <div class="node-sub" style="color:var(--hint)">Missing: ${r.skill}</div>
+                </div>
+              </div>
+              <div class="node-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+              <div class="flow-node">
+                <div class="node-box skill">
+                  <div class="node-label">learn</div>
+                  <div class="node-title">${r.skill}</div>
+                  <div class="node-sub">${ld.time}</div>
+                </div>
+              </div>
+              <div class="node-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+              <div class="flow-node">
+                <div class="node-box resource">
+                  <div class="node-label">resources</div>
+                  <div class="node-title">${ld.resources[0]}</div>
+                  <div class="node-sub">${ld.resources[1]}</div>
+                </div>
+              </div>
+              <div class="node-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+              <div class="flow-node">
+                <div class="node-box project">
+                  <div class="node-label">project</div>
+                  <div class="node-title">Build it</div>
+                  <div class="node-sub">${ld.project}</div>
+                </div>
+              </div>
+              <div class="node-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+              <div class="flow-node">
+                <div class="node-box goal">
+                  <div class="node-label">outcome</div>
+                  <div class="node-title">+${r.jobs_unlocked} job${r.jobs_unlocked!==1?'s':''} unlocked</div>
+                  <div class="node-sub">${r.reason}</div>
+                </div>
+              </div>
+            </div>
+            <div class="flow-duration">
+              Estimated: <span>${ld.time}</span> &nbsp;·&nbsp; Resources: ${ld.resources.slice(0,2).join(', ')}
+            </div>
+            <div class="flow-resources">
+              ${ld.resources.map(res => `<span class="res-tag">${res}</span>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+// ── Download roadmap as image ──────────────────────────────────────────────
+async function downloadRoadmap() {
+  const btn = document.querySelector('.btn-download');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '⏳ Generating...';
+  btn.disabled = true;
+  try {
+    const el = document.getElementById('flowchart-container');
+    const canvas = await html2canvas(el, {
+      backgroundColor: '#18181B',
+      scale: 2,
+      useCORS: true,
+      logging: false,
+    });
+    const link = document.createElement('a');
+    link.download = 'rolesense-roadmap.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) {
+    alert('Download failed: ' + e.message);
+  }
+  btn.innerHTML = orig;
+  btn.disabled = false;
+}
+
+// ── Feedback ───────────────────────────────────────────────────────────────
+async function submitFeedback() {
+  const job     = document.getElementById('fb-job').value;
+  const outcome = document.getElementById('fb-outcome').value;
+  const msgEl   = document.getElementById('fb-msg');
+  if (!job) { msgEl.className = 'fb-error'; msgEl.textContent = 'Please select a job.'; msgEl.classList.remove('hidden'); return; }
+  try {
+    const res = await fetch(`${API}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...lastPayload, placed_job: job, outcome: parseFloat(outcome) })
+    });
+    const data = await res.json();
+    msgEl.className = 'fb-success';
+    msgEl.textContent = data.message + ` Total training profiles: ${data.total_users}`;
+    msgEl.classList.remove('hidden');
+  } catch(e) {
+    msgEl.className = 'fb-error';
+    msgEl.textContent = 'Failed: ' + e.message;
+    msgEl.classList.remove('hidden');
+  }
+}
+</script>
+
+<script>
+(function(){
+  // After animation completes, slide intro up and reveal app
+  var DURATION = 3200; // ms before exit starts
+  setTimeout(function(){
+    var intro = document.getElementById('intro');
+    var app   = document.querySelector('.app');
+    if(!intro || !app) return;
+    intro.classList.add('exit');
+    // Reveal app at the same moment
+    app.classList.add('revealed');
+    // Remove intro from DOM after animation
+    intro.addEventListener('animationend', function(){
+      intro.remove();
+    }, {once:true});
+  }, DURATION);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+[
+  {
+    "id": "l1",
+    "title": "Python Developer",
+    "company": "TechSoft Pvt Ltd",
+    "role": "Developer",
+    "required": [
+      "Python",
+      "SQL",
+      "Django"
+    ],
+    "qual_min": 1.0,
+    "description": "Build backend APIs and services",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l2",
+    "title": "Frontend Developer",
+    "company": "WebWorks",
+    "role": "Developer",
+    "required": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React"
+    ],
+    "qual_min": 0.7,
+    "description": "Create responsive user interfaces",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l3",
+    "title": "Full Stack Developer",
+    "company": "Infosys",
+    "role": "Developer",
+    "required": [
+      "Python",
+      "HTML",
+      "JavaScript",
+      "SQL"
+    ],
+    "qual_min": 1.0,
+    "description": "End-to-end web development",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l4",
+    "title": "Data Analyst",
+    "company": "DataCo Analytics",
+    "role": "Data Analyst",
+    "required": [
+      "Python",
+      "SQL",
+      "Excel",
+      "Tableau"
+    ],
+    "qual_min": 1.0,
+    "description": "Analyse business data and generate insights",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l5",
+    "title": "ML Engineer",
+    "company": "AI Labs India",
+    "role": "AI/ML",
+    "required": [
+      "Python",
+      "Machine Learning",
+      "NumPy",
+      "Pandas"
+    ],
+    "qual_min": 1.0,
+    "description": "Build and deploy machine learning models",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l6",
+    "title": "UI/UX Designer",
+    "company": "Pixel Studio",
+    "role": "Designer",
+    "required": [
+      "Figma",
+      "Adobe XD",
+      "HTML",
+      "CSS"
+    ],
+    "qual_min": 0.7,
+    "description": "Design beautiful user experiences",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l7",
+    "title": "Software Tester",
+    "company": "QualityFirst",
+    "role": "Tester",
+    "required": [
+      "Manual Testing",
+      "Selenium",
+      "SQL"
+    ],
+    "qual_min": 0.7,
+    "description": "Ensure software quality and reliability",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l8",
+    "title": "DevOps Engineer",
+    "company": "CloudSys",
+    "role": "DevOps",
+    "required": [
+      "Linux",
+      "Docker",
+      "AWS",
+      "CI/CD"
+    ],
+    "qual_min": 1.0,
+    "description": "Manage infrastructure and deployments",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l9",
+    "title": "React Developer",
+    "company": "StartupX",
+    "role": "Developer",
+    "required": [
+      "React",
+      "JavaScript",
+      "TypeScript",
+      "HTML"
+    ],
+    "qual_min": 0.7,
+    "description": "Build modern React applications",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l10",
+    "title": "Data Scientist",
+    "company": "Analytics Hub",
+    "role": "Data Analyst",
+    "required": [
+      "Python",
+      "Machine Learning",
+      "Statistics",
+      "SQL"
+    ],
+    "qual_min": 1.0,
+    "description": "Extract insights from complex datasets",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l11",
+    "title": "Java Developer",
+    "company": "Wipro",
+    "role": "Developer",
+    "required": [
+      "Java",
+      "Spring Boot",
+      "SQL",
+      "Maven"
+    ],
+    "qual_min": 1.0,
+    "description": "Enterprise Java application development",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l12",
+    "title": "Android Developer",
+    "company": "MobileTech",
+    "role": "Developer",
+    "required": [
+      "Java",
+      "Kotlin",
+      "Android SDK",
+      "SQL"
+    ],
+    "qual_min": 1.0,
+    "description": "Build Android mobile applications",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l13",
+    "title": "Node.js Developer",
+    "company": "WebStack",
+    "role": "Developer",
+    "required": [
+      "Node.js",
+      "JavaScript",
+      "MongoDB",
+      "Express"
+    ],
+    "qual_min": 0.7,
+    "description": "Backend development with Node.js",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l14",
+    "title": "Power BI Analyst",
+    "company": "InsightCo",
+    "role": "Data Analyst",
+    "required": [
+      "Power BI",
+      "Excel",
+      "SQL",
+      "Tableau"
+    ],
+    "qual_min": 0.7,
+    "description": "Create business intelligence dashboards",
+    "source": "local",
+    "apply_url": ""
+  },
+  {
+    "id": "l15",
+    "title": "Cloud Engineer",
+    "company": "Cloudify",
+    "role": "DevOps",
+    "required": [
+      "AWS",
+      "Azure",
+      "Docker",
+      "Kubernetes"
+    ],
+    "qual_min": 1.0,
+    "description": "Design and manage cloud infrastructure",
+    "source": "local",
+    "apply_url": ""
+  }
+]
